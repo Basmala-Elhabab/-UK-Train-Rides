@@ -2,7 +2,7 @@
 import os
 import pandas as pd
 
-DATA = r"C:\Data"                  # folder with the ORR csv files
+DATA = r"C:\Data"
 OUT = r"C:\Data\clean"
 os.makedirs(OUT, exist_ok=True)
 
@@ -17,7 +17,6 @@ st = st.rename(columns={"stationName": "station_name", "crsCode": "crs_code",
 st = st.drop_duplicates(subset="crs_code")
 st.to_csv(os.path.join(OUT, "dim_station.csv"), index=False)
 
-# station usage (table 1410)
 u = pd.read_csv(find("table-1410"), encoding="utf-8-sig")
 u.columns = [c.replace("\n", " ").strip() for c in u.columns]
 keep = {"Station name": "station_name",
@@ -34,7 +33,6 @@ for c in ["full_price", "reduced_price", "season", "all_tickets", "interchanges"
 u = u.dropna(subset=["crs_code"])
 u.to_csv(os.path.join(OUT, "fact_station_usage.csv"), index=False)
 
-# delay minutes by operator and cause (table 3184) -> long format
 d = pd.read_csv(find("table-3184"), encoding="utf-8-sig")
 d = d.rename(columns={"Time Period": "period", "Train Operating Company Name": "operator"})
 long = d.melt(id_vars=["period", "operator"], var_name="cause", value_name="delay_minutes")
@@ -42,7 +40,6 @@ long["delay_minutes"] = pd.to_numeric(long["delay_minutes"], errors="coerce")
 long = long.dropna(subset=["delay_minutes"])
 long.to_csv(os.path.join(OUT, "fact_delay_minutes.csv"), index=False)
 
-# cancellations (table 3123)
 c = pd.read_csv(find("table-3123"))
 c.columns = [x.strip() for x in c.columns]
 c = c.rename(columns={"Time period": "period", "National or Operator": "operator",
